@@ -1,6 +1,6 @@
 # coding:utf-8
-from ctypes import POINTER, Structure, c_int
-from ctypes.wintypes import DWORD, HWND, ULONG, POINT, RECT, UINT, BOOL, HRGN
+from ctypes import POINTER, Structure, c_int, c_size_t, c_void_p
+from ctypes.wintypes import DWORD, HWND, POINT, RECT, UINT, BOOL, HRGN
 from enum import Enum
 
 
@@ -65,8 +65,25 @@ class WINDOWCOMPOSITIONATTRIBDATA(Structure):
         ("Attribute",   DWORD),
         # Pointer() receives any ctypes type and returns a pointer type
         ("Data",        POINTER(ACCENT_POLICY)),
-        ("SizeOfData",  ULONG),
+        ("SizeOfData",  c_size_t),
     ]
+
+
+class WINDOWCOMPOSITIONATTRIBDATA_PTR(Structure):
+    """ Generic WINDOWCOMPOSITIONATTRIBDATA accepting any pointer as c_void_p. """
+    _fields_ = [
+        ("Attribute",   DWORD),
+        ("Data",        c_void_p),
+        ("SizeOfData",  c_size_t),
+    ]
+
+
+class DWM_SYSTEMBACKDROP_TYPE(Enum):
+    DWMSBT_AUTO = 0
+    DWMSBT_NONE = 1
+    DWMSBT_MAINWINDOW = 2
+    DWMSBT_TRANSIENTWINDOW = 3
+    DWMSBT_TABBEDWINDOW = 4
 
 
 class DWMNCRENDERINGPOLICY(Enum):
@@ -94,6 +111,7 @@ class DWMWINDOWATTRIBUTE(Enum):
     DWMWA_FREEZE_REPRESENTATION = 15
     DWMWA_PASSIVE_UPDATE_MODE = 16
     DWMWA_USE_HOSTBACKDROPBRUSH = 17
+    DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19
     DWMWA_USE_IMMERSIVE_DARK_MODE = 20
     DWMWA_WINDOW_CORNER_PREFERENCE = 33
     DWMWA_BORDER_COLOR = 34
@@ -102,6 +120,7 @@ class DWMWINDOWATTRIBUTE(Enum):
     DWMWA_VISIBLE_FRAME_BORDER_THICKNESS = 37
     DWMWA_SYSTEMBACKDROP_TYPE = 38
     DWMWA_LAST = 39
+    DWMWA_MICA_EFFECT = 1029
 
 
 class MARGINS(Structure):

@@ -12,6 +12,14 @@ from PySide6.QtWidgets import QApplication, QDialog, QWidget, QMainWindow
 from ..titlebar import TitleBar
 from ..utils import win32_utils as win_utils
 from ..utils.win32_utils import Taskbar, isSystemBorderAccentEnabled, getSystemAccentColor, QT_VERSION
+from .backdrop import (
+    BackdropResult,
+    apply_backdrop,
+    clear_backdrop,
+    forget_hwnd,
+    read_system_backdrop,
+    set_dark_title_bar,
+)
 from .c_structures import LPNCCALCSIZE_PARAMS
 from .window_effect import WindowsWindowEffect
 
@@ -114,6 +122,10 @@ class WindowsFramelessWindowBase:
         if not msg.hWnd:
             return False, 0
 
+        if msg.message == win32con.WM_NCDESTROY:
+            forget_hwnd(msg.hWnd)
+            return False, 0
+
         if msg.message == win32con.WM_NCHITTEST and self._isResizeEnabled:
             xPos, yPos = win32gui.ScreenToClient(msg.hWnd, win32api.GetCursorPos())
             clientRect = win32gui.GetClientRect(msg.hWnd)
@@ -209,8 +221,6 @@ class AcrylicWindow(WindowsFramelessWindow):
 
     def _initFrameless(self):
         super()._initFrameless()
-        self.updateFrameless()
-
         self.setStyleSheet("AcrylicWindow{background:transparent}")
 
     def updateFrameless(self):
