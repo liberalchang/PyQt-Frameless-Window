@@ -3,8 +3,8 @@ import sys
 
 from PySide6.QtWidgets import QApplication, QHBoxLayout
 
-from qframelesswindow import FramelessWindow, TitleBar, StandardTitleBar
-from qframelesswindow.webengine import FramelessWebEngineView
+from qframelesswindow_liber import FramelessWindow, TitleBar, StandardTitleBar
+from qframelesswindow_liber.webengine import FramelessWebEngineView
 
 
 class Window(FramelessWindow):

@@ -2,7 +2,7 @@
 import sys
 
 from PySide6.QtWidgets import QApplication
-from qframelesswindow import AcrylicWindow
+from qframelesswindow_liber import AcrylicWindow
 
 
 class Window(AcrylicWindow):

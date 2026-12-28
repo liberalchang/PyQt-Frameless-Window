@@ -1,120 +1,66 @@
-<p align="center">
-  <img width="15%" align="center" src="https://raw.githubusercontent.com/zhiyiYo/PyQt-Frameless-Window/master/screenshot/logo.png" alt="logo">
-</p>
-  <h1 align="center">
-  PySide6-Frameless-Window
-</h1>
-<p align="center">
-  A cross-platform frameless window based on PySide6
-</p>
+# PySide6-Frameless-Window-Liber
 
-<p align="center">
-  <a style="text-decoration:none">
-    <img src="https://img.shields.io/badge/Platform-Win32%20|%20Linux%20|%20macOS-blue?color=#4ec820" alt="Platform Win32 | Linux | macOS"/>
-  </a>
+面向 PySide6 的跨平台无边框窗口库，基于 [zhiyiYo 的 PySide6 分支](https://github.com/zhiyiYo/PyQt-Frameless-Window/tree/PySide6) 独立维护。提供标题栏、拖动缩放、窗口阴影、系统贴靠及平台窗口特效。只维护 `PySide6` 分支。
 
-  <a style="text-decoration:none">
-    <img src="https://static.pepy.tech/personalized-badge/pysidesix_frameless_window?period=total&units=international_system&left_color=grey&right_color=brightgreen&left_text=Downloads" alt="Download"/>
-  </a>
+| 项目 | 当前源码 |
+| --- | --- |
+| Python 发行包 | `PySide6-Frameless-Window-Liber` |
+| Python 导入名 | `qframelesswindow_liber` |
+| 版本 | `0.8.2.post1`，基于上游 [fc00919](https://github.com/zhiyiYo/PyQt-Frameless-Window/commit/fc00919f4915c91a2b6320a8ae7eb1d977ca4f57) |
+| Qt 资源 | `:/qframelesswindow_liber/close.svg` |
+| 配套控件库 | [PySide6-Fluent-Widgets-Liber](https://github.com/liberalchang/PyQt-Fluent-Widgets/tree/PySide6) |
 
-  <a style="text-decoration:none">
-    <img src="https://img.shields.io/badge/License-LGPLv3-blue?color=#4ec820" alt="LGPLv3"/>
-  </a>
-</p>
+## 安装与验证
 
-![Cover](https://raw.githubusercontent.com/zhiyiYo/PyQt-Frameless-Window/master/screenshot/cover.jpg)
+首个 Liber 版本使用本地源码或 wheel 安装。以下命令在窗口仓库根目录、已激活的 Python 虚拟环境内执行。
 
-## Features
-* Moving
-* Stretching
-* Window shadow
-* Window animation
-* Win11 snap layout
-* Win10 acrylic blur
-* Win11 mica blur
-* Win7 Aero blur
-* MacOS blur
-* Disable screen capture
-
-## Install
-To install use pip:
 ```shell
-pip install PySideSix-Frameless-Window
-```
-Or clone the repo:
-```shell
-git clone -b PySide6 https://github.com/zhiyiYo/PyQt-Frameless-Window.git
-python setup.py install
+python -m pip install -e .
+python -c "import qframelesswindow_liber as fw; print(fw.__version__, fw.__file__)"
+python examples/demo.py
 ```
 
-## Requirements
+依赖 PySide6 6.4.2 或更新版本。Windows 自动安装 pywin32，macOS 自动安装 pyobjc 和 PyCocoa。Linux 需具备 Qt 所需的桌面运行环境。
 
-| Platform | Requirement |
-| :------: | :---------: |
-|  Win32   |   pywin32   |
-|  MacOS   |   pyobjc    |
+## 使用示例
 
-
-## Usage
-To use the frameless window, you only need to inherit `FramelessWindow` or `FramelessMainWindow`. Here is a minimal example:
 ```python
 import sys
-
 from PySide6.QtWidgets import QApplication
-from qframelesswindow import FramelessWindow
+from qframelesswindow_liber import FramelessWindow
 
-
-class Window(FramelessWindow):
-
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
-        self.setWindowTitle("PySide6-Frameless-Window")
-        self.titleBar.raise_()
-
-
-if __name__ == '__main__':
-    app = QApplication(sys.argv)
-    demo = Window()
-    demo.show()
-    app.exec()
+app = QApplication(sys.argv)
+window = FramelessWindow()
+window.setWindowTitle("Fluent")
+window.resize(900, 600)
+window.show()
+sys.exit(app.exec())
 ```
-For more complex requirements, see [demo.py](https://github.com/zhiyiYo/PyQt-Frameless-Window/blob/PySide6/examples/demo.py) and [main_window.py](https://github.com/zhiyiYo/PyQt-Frameless-Window/blob/PySide6/examples/main_window.py).
 
-## Examples
-* Normal frameless window
-![Normal Frameless Window](https://raw.githubusercontent.com/zhiyiYo/PyQt-Frameless-Window/master/screenshot/normal_frameless_window.gif)
-* Acrylic frameless window
-![Acrylic Frameless Window](https://raw.githubusercontent.com/zhiyiYo/PyQt-Frameless-Window/master/screenshot/acrylic_window.jpg)
+更多用法见 [主窗口](examples/main_window.py)、[亚克力窗口](examples/acrylic_demo.py) 和 [WebEngine](examples/web_engine.py)。
 
+## 从上游迁移
 
-## Document
-Want to know more about PySide6-Frameless-Window? Please read the [help document](https://pyqt-frameless-window.readthedocs.io/) 👈
+把业务中的 `from qframelesswindow import ...` 改成 `from qframelesswindow_liber import ...`，子模块路径同样替换。原发行包 `PySideSix-Frameless-Window` 与本包独立，避免在同一窗口中混用两个包的窗口类、按钮或枚举。首轮仅迁移发行名、导入和资源，窗口材质行为与基线保持一致。
 
-## Notes
-1. `FramelessWindow` provides a default custom title bar. If you don't like it, just rewrite it as [demo.py](https://github.com/zhiyiYo/PyQt-Frameless-Window/blob/PySide6/examples/demo.py) does.
+两个仓库放在同一父目录时，可在父目录的同一虚拟环境中联调。
 
-2. Moving the acrylic window on Win10 may get stuck. At present, there is no good solution. Maybe you can disable the acrylic effect when moving the window, but I haven't done this in the source code.
-3. Snap layout is not enabled by default. See [#56](https://github.com/zhiyiYo/PyQt-Frameless-Window/issues/56) to learn how to enable it.
+```shell
+python -m pip install -e ./PyQt-Frameless-Window -e ./PyQt-Fluent-Widgets
+python -m pip check
+```
 
-4. If you encounter this problem on Windows:
-   > ImportError: DLL load failed while importing win32api
+## 构建与维护
 
-   see my answer on [stackoverflow](https://stackoverflow.com/questions/58612306/how-to-fix-importerror-dll-load-failed-while-importing-win32api/72488468#72488468) or my [blog](https://www.cnblogs.com/zhiyiYo/p/16340429.html) for the solution.
+在本仓库根目录构建 wheel。修改图标或资源前缀后，先用 `pyside6-rcc qframelesswindow_liber/_rc/resource.qrc -o qframelesswindow_liber/_rc/resource.py` 重新生成资源。
 
-5. If you are using PySide2, PyQt5 or PyQt6, you can download the code in [PySide2](https://github.com/zhiyiYo/PyQt-Frameless-Window/tree/Pyside2), [PyQt5](https://github.com/zhiyiYo/PyQt-Frameless-Window) or [PyQt6](https://github.com/zhiyiYo/PyQt-Frameless-Window/tree/PyQt6) branch.
+```shell
+python -m pip install build
+python -m build --wheel
+```
 
+窗口库负责原生窗口机制。Fluent 主题选择、控件适配和 Gallery 验收见[窗口材质与控件适配方案](https://github.com/liberalchang/PyQt-Fluent-Widgets/blob/PySide6/docs/设计文档/Fluent窗口材质与控件适配架构方案.md)。Windows 10 拖动亚克力窗口可能卡顿，系统贴靠功能需按平台验证。上游资料见[文档](https://pyqt-frameless-window.readthedocs.io/)与[贴靠说明](https://github.com/zhiyiYo/PyQt-Frameless-Window/issues/56)。
 
-## See Also
-Here are some projects that use PyQt-Frameless-Window:
-* [**zhiyiYo/QFluentWidgets**: A fluent design widgets library based on Qt](https://qfluentwidgets.com)
-* [**zhiyiYo/Groove**: A cross-platform music player based on PyQt5](https://github.com/zhiyiYo/Groove)
-* [**zhiyiYo/Alpha-Gobang-Zero**: A gobang robot based on reinforcement learning](https://github.com/zhiyiYo/Alpha-Gobang-Zero)
+## 许可与来源
 
-## Reference
-* [**wangwenx190/framelesshelper**: Frameless windows for Qt Widgets and Qt Quick applications. Support Win32, X11, Wayland and macOS](https://github.com/wangwenx190/framelesshelper)
-* [**libxcb**: Basic Graphics Programming With The XCB Library](https://www.x.org/releases/X11R7.5/doc/libxcb/tutorial)
-
-## License
-PySide6-Frameless-Window is licensed under [LGPLv3](./LICENSE).
-
-Copyright © 2021 by zhiyiYo.
+沿用 [LGPLv3](LICENSE)。Copyright © 2021 by zhiyiYo. Liber 维护 PySide6 分支及独立包命名。

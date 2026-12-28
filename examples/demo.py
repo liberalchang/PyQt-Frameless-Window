@@ -5,7 +5,7 @@ from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import QColor, QPixmap, QIcon
 from PySide6.QtWidgets import QApplication, QLabel
 
-from qframelesswindow import FramelessWindow, TitleBar, StandardTitleBar
+from qframelesswindow_liber import FramelessWindow, TitleBar, StandardTitleBar
 
 
 class CustomTitleBar(StandardTitleBar):

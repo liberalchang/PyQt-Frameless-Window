@@ -4,8 +4,8 @@ import sys
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
-from qframelesswindow import FramelessWindow
-from qframelesswindow.utils import ScreenCaptureFilter
+from qframelesswindow_liber import FramelessWindow
+from qframelesswindow_liber.utils import ScreenCaptureFilter
 
 
 
