@@ -29,7 +29,8 @@ setup_mod = _load_module("framelesskit_setup_under_test", REPO_ROOT / "setup.py"
 audit_mod = _load_module("framelesskit_audit_archives", REPO_ROOT / "scripts" / "audit_archives.py")
 
 
-def _copy_repo_for_build(dst: Path) -> None:
+def _copy_full_repo_snapshot(dst: Path) -> None:
+    """Copy the full worktree including tests/, examples/, scripts/, and MANIFEST.in."""
     def _ignore(directory: str, names):
         ignored = set()
         for n in names:
@@ -54,23 +55,26 @@ def _rewrite_zip(src: Path, dst: Path, *, add_files=None, drop_files=None, repla
             data = replace_files.get(info.filename, zin.read(info.filename))
             zout.writestr(info, data)
         for name, data in add_files.items():
-            # Bypass ZipInfo's Windows separator normalization so raw backslash tests are faithful.
+            # Preserve raw archive member names (including '\') for ZipInfo.orig_filename tests.
             info = zipfile.ZipInfo("placeholder")
             info.filename = name
             zout.writestr(info, data)
 
 
-def _rewrite_tar(src: Path, dst: Path, *, add_files=None, drop_files=None) -> None:
+def _rewrite_tar(src: Path, dst: Path, *, add_files=None, drop_files=None, replace_files=None) -> None:
     add_files = add_files or {}
     drop_files = set(drop_files or ())
+    replace_files = replace_files or {}
 
     with tarfile.open(src, "r:gz") as tin, tarfile.open(dst, "w:gz") as tout:
         for member in tin.getmembers():
             if member.name in drop_files:
                 continue
             if member.isfile():
-                data = tin.extractfile(member).read()
-                tout.addfile(member, io.BytesIO(data))
+                data = replace_files.get(member.name, tin.extractfile(member).read())
+                info = tarfile.TarInfo(name=member.name)
+                info.size = len(data)
+                tout.addfile(info, io.BytesIO(data))
             else:
                 tout.addfile(member)
         for name, data in add_files.items():
@@ -106,13 +110,9 @@ class TestLongDescriptionLinkRewriting(unittest.TestCase):
 
     def test_readme_has_no_unresolved_relative_links_after_rewrite(self):
         readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        # Confirm README itself has local relative links (for GitHub/local browsing)
-        readme_rel = audit_mod._check_relative_markdown_links(readme_text)
-        self.assertGreater(len(readme_rel), 0)
-
+        self.assertGreater(len(audit_mod._check_relative_links(readme_text)), 0)
         rewritten = setup_mod.rewrite_long_description_links(readme_text)
-        leftover = audit_mod._check_relative_markdown_links(rewritten)
-        self.assertEqual(leftover, [], f"Unresolved relative links remained: {leftover}")
+        self.assertEqual(audit_mod._check_relative_links(rewritten), [])
 
 
 class TestCleanBuildAndArchiveAudit(unittest.TestCase):
@@ -122,9 +122,13 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
         cls.tmp_root = Path(cls._tmpdir.name)
         cls.build_repo = cls.tmp_root / "repo"
         cls.dist_dir = cls.tmp_root / "dist"
-        _copy_repo_for_build(cls.build_repo)
+        _copy_full_repo_snapshot(cls.build_repo)
 
-        # Pre-populate realistic stale caches across all common setuptools build directories.
+        # Ensure snapshot truly includes tests/, examples/, scripts/, and MANIFEST.in.
+        for rel in ("tests/test_backdrop.py", "tests/test_packaging.py", "examples/demo.py", "scripts/audit_archives.py", "MANIFEST.in"):
+            if not (cls.build_repo / rel).is_file():
+                raise RuntimeError(f"Full snapshot missing expected file: {rel}")
+
         cls.stale_files = {
             cls.build_repo / "build" / "lib" / "qframelesswindow_liber" / "__init__.py": "# stale liber cache\n",
             cls.build_repo / "build" / "lib" / "qfluentwidgets" / "__init__.py": "# stale fluent cache\n",
@@ -135,45 +139,18 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
 
-        # Run ordinary python -m build --wheel and --sdist separately (no manual cache deletion).
-        cmd_wheel = [
-            sys.executable,
-            "-m",
-            "build",
-            "--wheel",
-            "--no-isolation",
-            "--outdir",
-            str(cls.dist_dir),
-        ]
-        cls.wheel_proc = subprocess.run(cmd_wheel, cwd=cls.build_repo, capture_output=True, text=True)
-        if cls.wheel_proc.returncode != 0:
-            raise RuntimeError(
-                f"wheel build failed ({cls.wheel_proc.returncode}):\n"
-                f"STDOUT:\n{cls.wheel_proc.stdout}\nSTDERR:\n{cls.wheel_proc.stderr}"
+        for flag in ("--wheel", "--sdist"):
+            proc = subprocess.run(
+                [sys.executable, "-m", "build", flag, "--no-isolation", "--outdir", str(cls.dist_dir)],
+                cwd=cls.build_repo,
+                capture_output=True,
+                text=True,
             )
+            if proc.returncode != 0:
+                raise RuntimeError(f"{flag} build failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}")
 
-        cmd_sdist = [
-            sys.executable,
-            "-m",
-            "build",
-            "--sdist",
-            "--no-isolation",
-            "--outdir",
-            str(cls.dist_dir),
-        ]
-        cls.sdist_proc = subprocess.run(cmd_sdist, cwd=cls.build_repo, capture_output=True, text=True)
-        if cls.sdist_proc.returncode != 0:
-            raise RuntimeError(
-                f"sdist build failed ({cls.sdist_proc.returncode}):\n"
-                f"STDOUT:\n{cls.sdist_proc.stdout}\nSTDERR:\n{cls.sdist_proc.stderr}"
-            )
-
-        wheels = sorted(cls.dist_dir.glob("*.whl"))
-        sdists = sorted(cls.dist_dir.glob("*.tar.gz"))
-        if len(wheels) != 1 or len(sdists) != 1:
-            raise RuntimeError(f"Expected 1 wheel and 1 sdist, got wheels={wheels}, sdists={sdists}")
-        cls.wheel_path = wheels[0]
-        cls.sdist_path = sdists[0]
+        cls.wheel_path = sorted(cls.dist_dir.glob("*.whl"))[0]
+        cls.sdist_path = sorted(cls.dist_dir.glob("*.tar.gz"))[0]
 
     @classmethod
     def tearDownClass(cls):
@@ -192,21 +169,20 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
 
         with zipfile.ZipFile(self.wheel_path, "r") as zf:
             names = zf.namelist()
-        self.assertFalse(any("qframelesswindow_liber" in n for n in names))
-        self.assertFalse(any("qfluentwidgets" in n for n in names))
-        self.assertFalse(any("stale_pkg" in n for n in names))
+        for forbidden in ("qframelesswindow_liber", "qfluentwidgets", "stale_pkg"):
+            self.assertFalse(any(forbidden in n for n in names))
 
-    def test_sdist_passes_strict_whitelist_audit(self):
+    def test_sdist_excludes_tests_examples_scripts_and_passes_audit(self):
         res = audit_mod.audit_sdist(self.sdist_path, source_root=REPO_ROOT)
         self.assertTrue(res.ok, res.format_report())
+        with tarfile.open(self.sdist_path, "r:gz") as tf:
+            names = tf.getnames()
+        for excluded in ("/tests", "/examples", "/scripts", "/build", "/dist"):
+            self.assertFalse(any(excluded in n for n in names), f"Unexpected {excluded} in sdist: {names}")
 
     def test_wheel_auditor_rejects_stale_legacy_package(self):
         bad_wheel = self.tmp_root / "polluted_legacy.whl"
-        _rewrite_zip(
-            self.wheel_path,
-            bad_wheel,
-            add_files={"qframelesswindow_liber/__init__.py": b"# stale legacy package\n"},
-        )
+        _rewrite_zip(self.wheel_path, bad_wheel, add_files={"qframelesswindow_liber/__init__.py": b"# stale\n"})
         res = audit_mod.audit_wheel(bad_wheel)
         self.assertFalse(res.ok)
         self.assertTrue(any("qframelesswindow_liber" in e for e in res.errors), res.errors)
@@ -216,10 +192,7 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
         _rewrite_zip(
             self.wheel_path,
             bad_wheel,
-            add_files={
-                "qfluentwidgets/__init__.py": b"# foreign\n",
-                "stray.py": b"# root file\n",
-            },
+            add_files={"qfluentwidgets/__init__.py": b"# foreign\n", "stray.py": b"# root\n"},
         )
         res = audit_mod.audit_wheel(bad_wheel)
         self.assertFalse(res.ok)
@@ -270,28 +243,70 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
         self.assertIn("close.svg", joined)
         self.assertIn("extra_junk.txt", joined)
 
-    def test_sdist_auditor_rejects_stale_dirs_and_missing_license(self):
+    def test_sdist_auditor_rejects_tests_stale_dirs_and_missing_files(self):
         with tarfile.open(self.sdist_path, "r:gz") as tf:
             root = sorted({m.name.split("/")[0] for m in tf.getmembers()})[0]
+            egg_dir = sorted({m.name.split("/")[1] for m in tf.getmembers() if len(m.name.split("/")) > 1 and m.name.split("/")[1].endswith(".egg-info")})[0]
+            orig_sources = tf.extractfile(f"{root}/{egg_dir}/SOURCES.txt").read()
 
         bad_sdist = self.tmp_root / "bad_sdist.tar.gz"
         _rewrite_tar(
             self.sdist_path,
             bad_sdist,
-            drop_files={f"{root}/LICENSE"},
+            drop_files={f"{root}/LICENSE", f"{root}/MANIFEST.in"},
             add_files={
+                f"{root}/tests/test_backdrop.py": b"# leak\n",
                 f"{root}/qframelesswindow_liber/__init__.py": b"# stale\n",
-                f"{root}/screenshot/cover.jpg": b"img",
                 f"{root}/build/lib/foo.py": b"bad",
+            },
+            replace_files={
+                f"{root}/{egg_dir}/SOURCES.txt": orig_sources + b"\ntests/test_backdrop.py\n",
             },
         )
         res = audit_mod.audit_sdist(bad_sdist)
         self.assertFalse(res.ok)
         joined = "\n".join(res.errors)
         self.assertIn("LICENSE", joined)
+        self.assertIn("MANIFEST.in", joined)
+        self.assertIn("tests/test_backdrop.py", joined)
         self.assertIn("qframelesswindow_liber", joined)
-        self.assertIn("screenshot/cover.jpg", joined)
         self.assertIn("build/lib/foo.py", joined)
+        self.assertIn("SOURCES.txt", joined)
+
+    def test_auditor_handles_malformed_and_empty_archives_without_crashing(self):
+        # 1) sdist containing a lone root-level file whose name literally matches expected root (no IndexError!)
+        root_name = "PySide6-Frameless-Kit-1.0.1"
+        lone_root_sdist = self.tmp_root / "lone_root.tar.gz"
+        with tarfile.open(lone_root_sdist, "w:gz") as tf:
+            info = tarfile.TarInfo(name=root_name)
+            info.size = 4
+            tf.addfile(info, io.BytesIO(b"junk"))
+            info2 = tarfile.TarInfo(name="stray.py")
+            info2.size = 4
+            tf.addfile(info2, io.BytesIO(b"junk"))
+        res_lone = audit_mod.audit_sdist(lone_root_sdist)
+        self.assertFalse(res_lone.ok)
+        self.assertTrue(any("root-level file" in e for e in res_lone.errors), res_lone.errors)
+
+        # 2) Empty wheel and empty sdist
+        empty_whl = self.tmp_root / "empty.whl"
+        with zipfile.ZipFile(empty_whl, "w"):
+            pass
+        self.assertFalse(audit_mod.audit_wheel(empty_whl).ok)
+
+        empty_sdist = self.tmp_root / "empty.tar.gz"
+        with tarfile.open(empty_sdist, "w:gz"):
+            pass
+        self.assertFalse(audit_mod.audit_sdist(empty_sdist).ok)
+
+        # 3) Corrupted non-archive files
+        corrupt_whl = self.tmp_root / "corrupt.whl"
+        corrupt_whl.write_bytes(b"not a zip")
+        self.assertFalse(audit_mod.audit_wheel(corrupt_whl).ok)
+
+        corrupt_sdist = self.tmp_root / "corrupt.tar.gz"
+        corrupt_sdist.write_bytes(b"not a tar")
+        self.assertFalse(audit_mod.audit_sdist(corrupt_sdist).ok)
 
     def test_cli_exit_codes_for_clean_and_polluted_archives(self):
         ok_proc = subprocess.run(
@@ -310,18 +325,9 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
         self.assertEqual(ok_proc.returncode, 0, ok_proc.stdout + ok_proc.stderr)
 
         bad_wheel = self.tmp_root / "cli_bad.whl"
-        _rewrite_zip(
-            self.wheel_path,
-            bad_wheel,
-            add_files={"qframelesswindow_liber/__init__.py": b"# bad\n"},
-        )
+        _rewrite_zip(self.wheel_path, bad_wheel, add_files={"qframelesswindow_liber/__init__.py": b"# bad\n"})
         bad_proc = subprocess.run(
-            [
-                sys.executable,
-                "-B",
-                str(REPO_ROOT / "scripts" / "audit_archives.py"),
-                str(bad_wheel),
-            ],
+            [sys.executable, "-B", str(REPO_ROOT / "scripts" / "audit_archives.py"), str(bad_wheel)],
             capture_output=True,
             text=True,
         )

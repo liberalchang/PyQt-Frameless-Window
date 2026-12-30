@@ -1,0 +1,8 @@
+include LICENSE README.md setup.py
+recursive-include framelesskit *.py *.qrc *.svg
+prune tests
+prune examples
+prune scripts
+prune build
+prune dist
+global-exclude __pycache__ *.py[cod] .DS_Store Thumbs.db
