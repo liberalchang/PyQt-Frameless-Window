@@ -7,7 +7,7 @@
 | GitHub 仓库 | [liberalchang/PySide6-Frameless-Kit](https://github.com/liberalchang/PySide6-Frameless-Kit) |
 | PyPI 发行包 | `PySide6-Frameless-Kit` |
 | Python 导入名 | `framelesskit` |
-| 版本 | `1.0.0` |
+| 版本 | `1.0.1` |
 | Qt 资源 | `:/framelesskit/close.svg` |
 | 配套控件库 | [PySide6-Fluent-Kit](https://github.com/liberalchang/PySide6-Fluent-Kit) |
 | 文档站 | [PySide6-Fluent-Kit Docs](https://liberalchang.github.io/PySide6-Fluent-Kit/) |
@@ -64,6 +64,10 @@ python -m build --sdist --wheel
 窗口库负责原生窗口机制，配套控件库文档与集成指南见 [PySide6-Fluent-Kit 文档站](https://liberalchang.github.io/PySide6-Fluent-Kit/)。Windows 10 拖动亚克力窗口可能卡顿，系统贴靠功能需按平台验证。
 
 ## 更新日志
+
+### v1.0.1 (2026-12-30)
+
+- 清理旧构建缓存目录 `build/lib/` 后重新打包，修复 `1.0.0` wheel 误包含旧包 `qframelesswindow_liber` 的问题，仅保留 `framelesskit`。
 
 ### v1.0.0 (2026-12-30)
 

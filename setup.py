@@ -6,7 +6,7 @@ with open('README.md', encoding='utf-8') as f:
 
 setuptools.setup(
     name="PySide6-Frameless-Kit",
-    version="1.0.0",
+    version="1.0.1",
     keywords="pyside6 frameless framelesskit",
     author="zhiyiYo",
     maintainer="liber",

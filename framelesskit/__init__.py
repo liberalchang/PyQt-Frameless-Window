@@ -12,7 +12,7 @@ Examples are available at https://github.com/liberalchang/PySide6-Frameless-Kit/
 :license: LGPLv3, see LICENSE for more details.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __author__ = "zhiyiYo"
 
 import sys
