@@ -83,13 +83,22 @@ python -m pip check
 修改图标或资源前缀后，先用 `pyside6-rcc framelesskit/_rc/resource.qrc -o framelesskit/_rc/resource.py` 重新生成资源。
 
 ```shell
-python -m pip install build twine
+python -m pip install build twine setuptools wheel
 python -m build --sdist --wheel
+# POSIX (bash / zsh / sh)
 python -m twine check --strict dist/*
 python -B scripts/audit_archives.py --source-root . dist/*.whl dist/*.tar.gz
 ```
 
-运行完整测试套件（包含 DWM 背景材质与真实脏缓存打包回归测试）：
+在 Windows PowerShell 中，通配符不会由 Shell 展开传递给原生 Python 命令，请先解析文件路径后再传给审计脚本：
+
+```powershell
+python -m twine check --strict dist/*
+$archives = Get-ChildItem -Path dist -File | Where-Object { $_.Name -like "*.whl" -or $_.Name -like "*.tar.gz" } | Select-Object -ExpandProperty FullName
+python -B scripts/audit_archives.py --source-root . $archives
+```
+
+运行完整测试套件（包含 DWM 背景材质与真实脏缓存打包回归测试；`tests/test_packaging.py` 会执行 `--no-isolation` 构建，需预先在当前环境安装 `build`、`setuptools` 和 `wheel`）：
 
 ```shell
 python -B -m unittest discover -s tests -v
