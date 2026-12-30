@@ -141,7 +141,7 @@ with open('README.md', encoding='utf-8') as f:
 if __name__ == "__main__":
     setuptools.setup(
         name="PySide6-Frameless-Kit",
-        version="1.0.1",
+        version="1.0.2",
         keywords="pyside6 frameless framelesskit",
         author="zhiyiYo",
         maintainer="liber",

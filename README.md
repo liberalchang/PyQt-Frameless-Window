@@ -2,12 +2,12 @@
 
 面向 PySide6 的跨平台无边框窗口库，提供标题栏、拖动缩放、窗口阴影、系统贴靠、DWM 22621+ 原生背景材质及平台窗口特效。仅维护 `PySide6` 分支。
 
-| 项目 | 当前源码（已发布基线 `1.0.1`） |
+| 项目 | 当前版本（`1.0.2`） |
 | --- | --- |
 | GitHub 仓库 | [liberalchang/PySide6-Frameless-Kit](https://github.com/liberalchang/PySide6-Frameless-Kit) |
 | PyPI 发行包 | `PySide6-Frameless-Kit` |
 | Python 导入名 | `framelesskit` |
-| 版本 | `1.0.1` |
+| 版本 | `1.0.2` |
 | Qt 资源 | `:/framelesskit/close.svg` |
 | 配套控件库 | [PySide6-Fluent-Kit](https://github.com/liberalchang/PySide6-Fluent-Kit) |
 | 文档站 | [PySide6-Fluent-Kit Docs](https://liberalchang.github.io/PySide6-Fluent-Kit/) |
@@ -17,7 +17,7 @@
 在已激活的 Python 虚拟环境中安装 PyPI 包或源码：
 
 ```shell
-python -m pip install "PySide6-Frameless-Kit>=1.0.1"
+python -m pip install "PySide6-Frameless-Kit>=1.0.2"
 # 或在仓库根目录源码安装
 python -m pip install -e .
 python -c "import framelesskit as fw; print(fw.__version__, fw.__file__)"
@@ -34,7 +34,7 @@ python examples/demo.py
 
 ```shell
 python -m pip uninstall -y PySide6-Frameless-Kit
-python -m pip install "PySide6-Frameless-Kit>=1.0.1"
+python -m pip install "PySide6-Frameless-Kit>=1.0.2"
 python -c "import framelesskit as fw; print(fw.__version__, fw.__file__)"
 python -m pip check
 ```
@@ -108,15 +108,15 @@ python -B -m unittest discover -s tests -v
 
 ## 更新日志
 
-### 后续源码维护（尚未随 PyPI 版本发布）
+### v1.0.2 (2026-12-30)
 
 - 隔离 `setup.py` 中 `bdist_wheel` 暂存目录，防止陈旧 `build/` 缓存污染 wheel，且不删除用户缓存。
 - 在 `setup.py` 中自动改写 PyPI `long_description` 相对链接为绝对 GitHub 链接。
-- 新增可复用归档白名单审计脚本 [scripts/audit_archives.py](scripts/audit_archives.py) 及脏缓存回归测试 [tests/test_packaging.py](tests/test_packaging.py)。
-- 补充 `1.0.0` 受影响用户升级与共存说明。
+- 新增 `MANIFEST.in` 与可复用归档白名单审计脚本 [scripts/audit_archives.py](scripts/audit_archives.py)，并补充脏缓存与异常归档回归测试 [tests/test_packaging.py](tests/test_packaging.py)。
+- 补充 `1.0.0` 受影响用户升级与共存说明，及 Windows PowerShell 归档审计命令。
 - 重构 [examples/demo.py](examples/demo.py) 为自包含几何图标（不再依赖外部截图路径），并清理未使用的上游遗留截图资源 `screenshot/`。
 
-### v1.0.1 (2026-12-30，当前已发布基线)
+### v1.0.1 (2026-12-30)
 
 - 清理旧构建缓存目录 `build/lib/` 后重新打包，修复 `1.0.0` wheel 误包含旧包 `qframelesswindow_liber` 的问题，仅保留 `framelesskit`。
 

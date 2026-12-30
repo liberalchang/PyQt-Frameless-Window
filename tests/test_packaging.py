@@ -222,7 +222,7 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
             di_dir = next(n.split("/")[0] for n in zf.namelist() if n.split("/")[0].endswith(".dist-info"))
             orig_meta = zf.read(f"{di_dir}/METADATA")
 
-        bad_meta = orig_meta.replace(b"Version: 1.0.1", b"Version: 9.9.9") + b"\n[Bad](examples/demo.py)\n"
+        bad_meta = orig_meta.replace(b"Version: 1.0.2", b"Version: 9.9.9") + b"\n[Bad](examples/demo.py)\n"
         bad_wheel = self.tmp_root / "bad_meta.whl"
         _rewrite_zip(
             self.wheel_path,
@@ -275,7 +275,7 @@ class TestCleanBuildAndArchiveAudit(unittest.TestCase):
 
     def test_auditor_handles_malformed_and_empty_archives_without_crashing(self):
         # 1) sdist containing a lone root-level file whose name literally matches expected root (no IndexError!)
-        root_name = "PySide6-Frameless-Kit-1.0.1"
+        root_name = "PySide6-Frameless-Kit-1.0.2"
         lone_root_sdist = self.tmp_root / "lone_root.tar.gz"
         with tarfile.open(lone_root_sdist, "w:gz") as tf:
             info = tarfile.TarInfo(name=root_name)

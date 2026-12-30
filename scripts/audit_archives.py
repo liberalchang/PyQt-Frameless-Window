@@ -13,7 +13,7 @@ from typing import Iterable, List, Optional, Sequence, Set, Tuple
 import zipfile
 
 DEFAULT_NAME = "PySide6-Frameless-Kit"
-DEFAULT_VERSION = "1.0.1"
+DEFAULT_VERSION = "1.0.2"
 DEFAULT_PACKAGE = "framelesskit"
 DEFAULT_LICENSE = "LGPLv3"
 
