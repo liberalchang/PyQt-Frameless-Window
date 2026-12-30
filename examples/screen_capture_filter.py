@@ -4,8 +4,8 @@ import sys
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
-from qframelesswindow_liber import FramelessWindow
-from qframelesswindow_liber.utils import ScreenCaptureFilter
+from framelesskit import FramelessWindow
+from framelesskit.utils import ScreenCaptureFilter
 
 
 
@@ -13,7 +13,7 @@ class Window(FramelessWindow):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self.setWindowTitle("PyQt-Frameless-Window")
+        self.setWindowTitle("PySide6-Frameless-Kit")
 
         # disable screen capture
         self.installEventFilter(ScreenCaptureFilter(self))

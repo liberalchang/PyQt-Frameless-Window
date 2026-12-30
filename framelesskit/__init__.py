@@ -1,18 +1,18 @@
 """
-PySide6-Frameless-Window-Liber
-==============================
-A cross-platform frameless window based on pyside6, support Win32, Linux and macOS.
+PySide6-Frameless-Kit
+=====================
+A cross-platform frameless window library based on PySide6, supporting Win32, Linux and macOS.
 
 Documentation is available in the docstrings and
-online at https://pyqt-frameless-window.readthedocs.io.
+online at https://liberalchang.github.io/PySide6-Fluent-Kit/.
 
-Examples are available at https://github.com/liberalchang/PyQt-Frameless-Window/tree/PySide6/examples.
+Examples are available at https://github.com/liberalchang/PySide6-Frameless-Kit/tree/PySide6/examples.
 
 :copyright: (c) 2021 by zhiyiYo.
 :license: LGPLv3, see LICENSE for more details.
 """
 
-__version__ = "0.8.2.post1"
+__version__ = "1.0.0"
 __author__ = "zhiyiYo"
 
 import sys

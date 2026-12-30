@@ -4,7 +4,7 @@ import sys
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QLabel, QMenuBar, QMenu, QStatusBar, QTextEdit, QHBoxLayout
 
-from qframelesswindow_liber import FramelessMainWindow, FramelessDialog
+from framelesskit import FramelessMainWindow, FramelessDialog
 
 
 class MainWindow(FramelessMainWindow):
