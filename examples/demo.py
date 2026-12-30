@@ -1,11 +1,41 @@
 # coding:utf-8
 import sys
 
-from PySide6.QtCore import QRect, QSize, Qt
-from PySide6.QtGui import QColor, QPixmap, QIcon
+from PySide6.QtCore import QRect, QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import QApplication, QLabel
 
-from framelesskit import FramelessWindow, TitleBar, StandardTitleBar
+from framelesskit import FramelessWindow, StandardTitleBar
+
+
+def _create_brand_pixmap(size: int = 256) -> QPixmap:
+    """Create a self-contained geometric emblem without external image assets."""
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.transparent)
+
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.Antialiasing)
+
+    rect = QRectF(size * 0.12, size * 0.12, size * 0.76, size * 0.76)
+    grad = QLinearGradient(rect.topLeft(), rect.bottomRight())
+    grad.setColorAt(0.0, QColor("#2563EB"))
+    grad.setColorAt(1.0, QColor("#0EA5E9"))
+
+    bg = QPainterPath()
+    bg.addRoundedRect(rect, size * 0.18, size * 0.18)
+    painter.fillPath(bg, grad)
+
+    inner = QRectF(size * 0.28, size * 0.28, size * 0.44, size * 0.44)
+    painter.setPen(Qt.NoPen)
+    painter.setBrush(QColor(255, 255, 255, 235))
+    painter.drawRoundedRect(inner, size * 0.06, size * 0.06)
+
+    bar = QRectF(size * 0.34, size * 0.34, size * 0.32, size * 0.08)
+    painter.setBrush(QColor("#2563EB"))
+    painter.drawRoundedRect(bar, size * 0.02, size * 0.02)
+
+    painter.end()
+    return pixmap
 
 
 class CustomTitleBar(StandardTitleBar):
@@ -38,13 +68,15 @@ class Window(FramelessWindow):
         # change the default title bar if you like
         self.setTitleBar(CustomTitleBar(self))
 
+        emblem = _create_brand_pixmap(256)
         self.label = QLabel(self)
-        self.label.setScaledContents(True)
-        self.label.setPixmap(QPixmap("screenshot/shoko.png"))
+        self.label.setAlignment(Qt.AlignCenter)
+        self.label.setPixmap(emblem)
 
-        self.setWindowIcon(QIcon("screenshot/logo.png"))
+        self.setWindowIcon(QIcon(emblem))
         self.setWindowTitle("PySide6-Frameless-Kit")
-        self.setStyleSheet("background:white")
+        self.setStyleSheet("background: white")
+        self.resize(640, 480)
 
         self.titleBar.raise_()
 
@@ -58,7 +90,7 @@ class Window(FramelessWindow):
     def resizeEvent(self, e):
         # don't forget to call the resizeEvent() of super class
         super().resizeEvent(e)
-        length = min(self.width(), self.height())
+        length = min(self.width(), self.height(), 320)
         self.label.resize(length, length)
         self.label.move(
             self.width() // 2 - length // 2,
