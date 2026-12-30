@@ -133,7 +133,7 @@ class WindowsFramelessWindowBase:
             w = clientRect[2] - clientRect[0]
             h = clientRect[3] - clientRect[1]
 
-            # fixes https://github.com/zhiyiYo/PyQt-Frameless-Window/issues/98
+            # fixes upstream issue #98 (WM_NCHITTEST border width when maximized/fullscreen)
             bw = 0 if win_utils.isMaximized(msg.hWnd) or win_utils.isFullScreen(msg.hWnd) else self.BORDER_WIDTH
             lx = xPos < bw  # left
             rx = xPos > w - bw  # right

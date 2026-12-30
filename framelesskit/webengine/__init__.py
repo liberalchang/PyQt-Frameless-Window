@@ -3,7 +3,7 @@ import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from qframelesswindow_liber import AcrylicWindow, FramelessWindow, FramelessMainWindow, FramelessDialog
+from framelesskit import AcrylicWindow, FramelessWindow, FramelessMainWindow, FramelessDialog
 
 
 class FramelessWebEngineView(QWebEngineView):

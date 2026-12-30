@@ -10,10 +10,10 @@ import warnings
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QWidget
 
-import qframelesswindow_liber
-from qframelesswindow_liber import AcrylicWindow, FramelessDialog, FramelessMainWindow, FramelessWindow
-from qframelesswindow_liber.windows import backdrop as bd
-from qframelesswindow_liber.windows.backdrop import (
+import framelesskit
+from framelesskit import AcrylicWindow, FramelessDialog, FramelessMainWindow, FramelessWindow
+from framelesskit.windows import backdrop as bd
+from framelesskit.windows.backdrop import (
     BackdropResult,
     DWMWA_MICA_EFFECT_LEGACY,
     DWMWA_NCRENDERING_POLICY,
@@ -33,13 +33,13 @@ from qframelesswindow_liber.windows.backdrop import (
     read_system_backdrop,
     set_dark_title_bar,
 )
-from qframelesswindow_liber.windows.c_structures import (
+from framelesskit.windows.c_structures import (
     ACCENT_STATE,
     DWMNCRENDERINGPOLICY,
     WINDOWCOMPOSITIONATTRIBDATA,
     WINDOWCOMPOSITIONATTRIBDATA_PTR,
 )
-from qframelesswindow_liber.windows.window_effect import WindowsWindowEffect
+from framelesskit.windows.window_effect import WindowsWindowEffect
 
 
 def _get_qapp():
@@ -735,5 +735,5 @@ class TestRealWindowsHwndVerification(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    print("qframelesswindow_liber.__file__ =", qframelesswindow_liber.__file__)
+    print("framelesskit.__file__ =", framelesskit.__file__)
     unittest.main(verbosity=2)

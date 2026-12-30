@@ -5,7 +5,7 @@ from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import QColor, QPixmap, QIcon
 from PySide6.QtWidgets import QApplication, QLabel
 
-from qframelesswindow_liber import FramelessWindow, TitleBar, StandardTitleBar
+from framelesskit import FramelessWindow, TitleBar, StandardTitleBar
 
 
 class CustomTitleBar(StandardTitleBar):
@@ -43,7 +43,7 @@ class Window(FramelessWindow):
         self.label.setPixmap(QPixmap("screenshot/shoko.png"))
 
         self.setWindowIcon(QIcon("screenshot/logo.png"))
-        self.setWindowTitle("PySide6-Frameless-Window")
+        self.setWindowTitle("PySide6-Frameless-Kit")
         self.setStyleSheet("background:white")
 
         self.titleBar.raise_()

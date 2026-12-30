@@ -3,8 +3,8 @@ import sys
 
 from PySide6.QtWidgets import QApplication, QHBoxLayout
 
-from qframelesswindow_liber import FramelessWindow, TitleBar, StandardTitleBar
-from qframelesswindow_liber.webengine import FramelessWebEngineView
+from framelesskit import FramelessWindow, TitleBar, StandardTitleBar
+from framelesskit.webengine import FramelessWebEngineView
 
 
 class Window(FramelessWindow):
@@ -23,7 +23,7 @@ class Window(FramelessWindow):
         self.hBoxLayout.addWidget(self.webEngine)
 
         # load web page
-        self.webEngine.load("https://qfluentwidgets.com/")
+        self.webEngine.load("https://liberalchang.github.io/PySide6-Fluent-Kit/")
         self.resize(1200, 800)
 
         self.titleBar.raise_()

@@ -1,5 +1,5 @@
 # coding:utf-8
-"""Standalone FramelessWindow backdrop demo (independent of qfluentwidgets).
+"""Standalone FramelessWindow backdrop demo (independent of fluentkit).
 
 Demonstrates:
 - FramelessWindow as a clean no-implicit-material base
@@ -23,10 +23,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from qframelesswindow_liber import FramelessWindow, StandardTitleBar
+from framelesskit import FramelessWindow, StandardTitleBar
 
 if sys.platform == "win32":
-    from qframelesswindow_liber.windows.backdrop import (
+    from framelesskit.windows.backdrop import (
         BackdropResult,
         apply_backdrop,
         read_system_backdrop,
@@ -45,7 +45,7 @@ class BackdropDemoWindow(FramelessWindow):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.setTitleBar(StandardTitleBar(self))
-        self.setWindowTitle("PySide6-Frameless-Window-Liber Backdrop Demo")
+        self.setWindowTitle("PySide6-Frameless-Kit Backdrop Demo")
         self.resize(680, 420)
 
         self._active_transparent = False
@@ -60,7 +60,7 @@ class BackdropDemoWindow(FramelessWindow):
         layout.setContentsMargins(20, 48, 20, 20)
         layout.setSpacing(12)
 
-        header = QLabel("Native Backdrop Switcher (qframelesswindow_liber.windows.backdrop)")
+        header = QLabel("Native Backdrop Switcher (framelesskit.windows.backdrop)")
         header.setStyleSheet("font-size: 16px; font-weight: 600;")
         layout.addWidget(header)
 
